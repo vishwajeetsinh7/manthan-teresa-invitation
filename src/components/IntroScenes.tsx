@@ -47,10 +47,7 @@ export function TapScene({ onTap, leaving }: { onTap: () => void; leaving: boole
         unoptimized
       />
       <span className="tap-shimmer" aria-hidden />
-      <span className="tap-label">
-        <span className="tap-ring" aria-hidden />
-        {C.tapToOpen}
-      </span>
+      <span className="tap-label">{C.tapToOpen}</span>
     </button>
   );
 }

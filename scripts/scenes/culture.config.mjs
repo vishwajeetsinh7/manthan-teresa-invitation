@@ -47,6 +47,8 @@ const config = {
     gscene: "gujarat-scenery.png",
     gtall: "gujarat-tall.png",
     gfront: "gujarat-front.png",
+    // a Gujarati rangoli for the right of the floor (drawn in code, on the blue screen)
+    grang: "gujarat-rangoli.png",
     particles: "particles.png",
     flame: OLD + "particles.png",
     // the sprite edits (skipped while missing)
@@ -97,6 +99,7 @@ const config = {
       points: { flame: [1196, 58] },
       glowMask: { box: [1062, 75, 1330, 290], darkMax: 140, minArea: 6, maxArea: 600, blur: 3, gain: 2.2 },
     },
+    { name: "rangoli", sheet: "grang", at: [600, 255] },
     { name: "flowers-right", sheet: "gfront", at: [1491, 519], pivotAt: [1500, 977] },
 
     // the sprite edits: the same pieces, whole (aligned to the base and swapped in)
@@ -177,6 +180,8 @@ const config = {
       box("kite-3", "kite-3", [866, 616, 938, 706], 2);
       box("garba-couple", "garba-couple", [662, 1000, 1030, 1378], 5, { right: true });
       box("garbo", "garbo", [682, 1282, 774, 1392], 6);
+      // the rangoli on the floor, the pookalam's partner on the right (the garbo stands on it)
+      box("rangoli", "rangoli", [646, 1380, 846, 1446], 5.8);
       box("flowers-right", "flowers-right", [738, 1330, 1030, 1540], 7, { right: true });
       // the flag on the temple's shikhara (attached there by the card, from the temple's flagTop)
       box("flag", "flag", [920, 440, 1010, 524], 3, { by: "h" });

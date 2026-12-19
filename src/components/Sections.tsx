@@ -802,23 +802,6 @@ export function Sections({ scrollerRef, enabled, invite }: { scrollerRef: RefObj
         </div>
       </section>
 
-      {invite.venue && (
-      <section className="panel reveal-up" data-page="venue" aria-labelledby="venue-title">
-        <h2 id="venue-title" className="section-title">
-          {C.venue.heading}
-        </h2>
-        <Divider />
-        {invite.venue.name && <p style={{ fontWeight: 600, fontSize: "calc(var(--u) * 19)", color: "var(--burgundy)" }}>{invite.venue.name}</p>}
-        <p style={{ fontStyle: "italic" }}>{invite.venue.address}</p>
-        <a className="btn-gold" href={invite.venue.mapsUrl} target="_blank" rel="noopener noreferrer">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
-            <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z" />
-            <circle cx="12" cy="9.5" r="2.5" />
-          </svg>
-          {C.venue.mapsLabel}
-        </a>
-      </section>
-      )}
 
       {invite.countdownTo && (
       <section className="panel reveal-up" data-page="count" aria-labelledby="count-title">
@@ -839,7 +822,10 @@ export function Sections({ scrollerRef, enabled, invite }: { scrollerRef: RefObj
         {invite.code && <RsvpButton code={invite.code} events={SCHEDULE} />}
       </section>
 
-      <p className="footer-line reveal-up" data-page="rsvp">{C.footer}</p>
+      <p className="footer-line reveal-up" data-page="rsvp">
+        {C.footer.lead}
+        <span className="footer-names script">{C.footer.names}</span>
+      </p>
     </div>
   );
 }

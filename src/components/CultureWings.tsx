@@ -635,7 +635,9 @@ export function CultureWings({ cardRef, reduced }: { cardRef: RefObject<HTMLElem
       }, 4);
       // the pookalam twinkles; the corner flowers let a petal go now and then
       every(2.5, 4.5, () => {
-        const p = at("pookalam", rnd(0.2, 0.8), rnd(0.3, 0.7));
+        const id = placed.rangoli && Math.random() < 0.5 ? "rangoli" : "pookalam";
+        if (!placed[id]) return;
+        const p = at(id, rnd(0.2, 0.8), rnd(0.3, 0.7));
         burst(p.x, p.y, 1, 3);
       }, 2);
       every(4, 7, () => {
@@ -673,9 +675,12 @@ export function CultureWings({ cardRef, reduced }: { cardRef: RefObject<HTMLElem
     // 1.2  (as the vines drew) the palms grow from their bases; the strands and lamps drop in and
     //      settle with a swing; the kites rise on the breeze and their strings draw out
     tl.fromTo(enters(["palm-2", "palm-1"]), { scaleY: 0.2, autoAlpha: 0 }, { scaleY: 1, autoAlpha: 1, duration: 1.1, ease: "power3.out", stagger: 0.15 }, B + 0.6);
-    tl.fromTo(enters(["jasmine-strand", "latkan-short", "latkan-long"]), { scaleY: 0, autoAlpha: 0 }, { scaleY: 1, autoAlpha: 1, duration: 0.9, ease: "power2.out", stagger: 0.12 }, B + 0.7);
-    tl.fromTo(enters(["brass-lamp", "lantern"]), { y: () => -30 * u(), autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.8, ease: "power2.out", stagger: 0.12 }, B + 0.85);
-    tl.fromTo(enters(["jasmine-strand", "latkan-short", "latkan-long", "brass-lamp", "lantern"]), { rotation: 0 }, { keyframes: [{ rotation: 4, duration: 0.35 }, { rotation: -2.5, duration: 0.4 }, { rotation: 0, duration: 0.4 }], ease: "sine.inOut", stagger: 0.08 }, B + 1.45);
+    // (only while the hangings are shown: a keyframed tween with nothing to move breaks the timeline)
+    if (enters(["jasmine-strand", "latkan-short", "latkan-long", "brass-lamp", "lantern"]).length) {
+      tl.fromTo(enters(["jasmine-strand", "latkan-short", "latkan-long"]), { scaleY: 0, autoAlpha: 0 }, { scaleY: 1, autoAlpha: 1, duration: 0.9, ease: "power2.out", stagger: 0.12 }, B + 0.7);
+      tl.fromTo(enters(["brass-lamp", "lantern"]), { y: () => -30 * u(), autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.8, ease: "power2.out", stagger: 0.12 }, B + 0.85);
+      tl.fromTo(enters(["jasmine-strand", "latkan-short", "latkan-long", "brass-lamp", "lantern"]), { rotation: 0 }, { keyframes: [{ rotation: 4, duration: 0.35 }, { rotation: -2.5, duration: 0.4 }, { rotation: 0, duration: 0.4 }], ease: "sine.inOut", stagger: 0.08 }, B + 1.45);
+    }
     ["kite-1", "kite-2", "kite-3"].forEach((id, i) => {
       const e = enter(id);
       if (e) tl.fromTo(e, { y: () => 50 * u(), autoAlpha: 0, rotation: -10 }, { y: 0, autoAlpha: 1, rotation: 0, duration: 1.3, ease: "sine.out" }, B + 0.9 + i * 0.18);
@@ -739,12 +744,15 @@ export function CultureWings({ cardRef, reduced }: { cardRef: RefObject<HTMLElem
     }, undefined, B + 2.9);
     // the props: the pookalam spreads from its centre like rangoli being laid; the uruli sets
     // down and petals drop into it; the nilavilakku rises; the garbo bounces down
-    const pk = enter("pookalam");
-    if (pk) {
-      tl.fromTo(pk, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2 }, B + 2.0);
-      tl.fromTo(pk, { clipPath: "ellipse(0% 0% at 50% 55%)", scale: 0.85 }, { clipPath: "ellipse(75% 80% at 50% 55%)", scale: 1, duration: 1.1, ease: "power2.out" }, B + 2.0);
-      tl.set(pk, { clipPath: "none" }, B + 3.15);
-    }
+    //      (the Gujarati rangoli on the right is laid the same way, a moment later)
+    (["pookalam", "rangoli"] as const).forEach((id, i) => {
+      const pk = enter(id);
+      if (!pk) return;
+      const at0 = B + 2.0 + i * 0.15;
+      tl.fromTo(pk, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2 }, at0);
+      tl.fromTo(pk, { clipPath: "ellipse(0% 0% at 50% 55%)", scale: 0.85 }, { clipPath: "ellipse(75% 80% at 50% 55%)", scale: 1, duration: 1.1, ease: "power2.out" }, at0);
+      tl.set(pk, { clipPath: "none" }, at0 + 1.15);
+    });
     tl.fromTo(enters(["uruli"]), { scale: 0.6, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.6, ease: "back.out(2)" }, B + 2.15);
     tl.call(() => {
       const ur = placed.uruli;

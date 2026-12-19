@@ -3930,3 +3930,10 @@ img.cu-swap {
   font-family: var(--font-serif);
   cursor: pointer;
 }
+/* "With love," and the names underneath */
+.footer-names {
+  display: block;
+  margin-top: calc(var(--u) * 2);
+  font-size: calc(var(--u) * 36);
+  line-height: 1.1;
+}

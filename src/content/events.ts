@@ -29,7 +29,7 @@ export const EVENTS: EventData[] = [
     start: "2027-05-23T09:00:00+10:00", // Queensland time (AEST, no daylight saving)
     title: "Mehendi",
     time: "9:00 AM – 11:00 AM",
-    place: "",
+    place: "Element Events",
     mapsUrl: ELEMENT_EVENTS,
     note: "",
     icons: ["mehndi"],
@@ -47,7 +47,7 @@ export const EVENTS: EventData[] = [
     title: "Haldi",
     scene: "haldi", // "The Golden Swing"
     time: "12:00 PM – 2:00 PM",
-    place: "",
+    place: "Element Events",
     mapsUrl: ELEMENT_EVENTS,
     note: "",
     mood: "haldi",
@@ -64,7 +64,7 @@ export const EVENTS: EventData[] = [
     title: "Dance Night / Garba",
     scene: "garba-dance", // "Raas to Remix"
     time: "4:00 PM – 7:30 PM",
-    place: "",
+    place: "Element Events",
     mapsUrl: ELEMENT_EVENTS,
     note: "",
     icons: ["dandiya", "music"], // the dandiya in the garba, music notes on the dance floor
@@ -81,7 +81,7 @@ export const EVENTS: EventData[] = [
     // "Swarg Kamal", the heavenly lotus (the first version, the mandap: "hindu-wedding" — git tag hindu-wedding-mandap)
     scene: "hindu-lotus",
     time: "7:30 AM",
-    place: "",
+    place: "Element Events",
     mapsUrl: ELEMENT_EVENTS,
     note: "",
     icons: ["mandap"],

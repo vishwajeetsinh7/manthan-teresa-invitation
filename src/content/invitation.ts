@@ -84,7 +84,8 @@ export const invitation = {
     },
   },
 
-  footer: "With love, Teresa & Manthan",
+  /** the last line: "With love," and the names underneath */
+  footer: { lead: "With love,", names: "Teresa & Manthan" },
 
   desktopNote: {
     heading: "Best viewed on your phone",

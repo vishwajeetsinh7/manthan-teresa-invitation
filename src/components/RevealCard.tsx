@@ -39,10 +39,12 @@ type BudSpec = { x: number; y: number; size: number; rot: number };
 // Around the seal (cluster box 300 × 150, seal centre at 150, 72; radius 50).
 // Flowers tuck slightly behind the seal like a corsage.
 const SEAL_FLOWERS: FlowerSpec[] = [
-  { kind: 0, x: 92, y: 84, size: 76, rot: -10, leaves: [{ kind: 0, rot: -64, len: 52 }, { kind: 1, rot: -112, len: 40 }] },
+  // (the big roses either side of the seal match: both ivory)
+  { kind: 2, x: 92, y: 84, size: 76, rot: -10, leaves: [{ kind: 0, rot: -64, len: 52 }, { kind: 1, rot: -112, len: 40 }] },
   { kind: 2, x: 209, y: 84, size: 72, rot: 12, leaves: [{ kind: 2, rot: 64, len: 52 }, { kind: 3, rot: 112, len: 40 }] },
   { kind: 1, x: 121, y: 130, size: 48, rot: -18, leaves: [{ kind: 4, rot: -150, len: 34 }] },
-  { kind: 3, x: 181, y: 131, size: 44, rot: 20, leaves: [{ kind: 0, rot: 150, len: 32 }] },
+  // (the two below the seal: both rose pink)
+  { kind: 1, x: 181, y: 131, size: 44, rot: 20, leaves: [{ kind: 0, rot: 150, len: 32 }] },
   { kind: 1, x: 42, y: 74, size: 34, rot: -30, leaves: [{ kind: 1, rot: -96, len: 28 }] },
   { kind: 3, x: 259, y: 75, size: 31, rot: 30, leaves: [{ kind: 2, rot: 96, len: 26 }] },
 ];
