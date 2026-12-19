@@ -108,15 +108,57 @@ export function SeatedDoves({ cardRef }: { cardRef: RefObject<HTMLElement | null
     /* the flying bird: its box is the sprite frame at scale `fs` (set when the flight starts);
        it is moved by its top-left and scaled by k about its centre */
     let fs = 0.1;
-    const setFly = (i: number, x: number, y: number, k: number) => {
-      flyEls[i].style.transform = `translate3d(${x}px,${y}px,0) scale(${i ? -k : k},${k})`;
+    /** left: the bird faces left (the sprite mirrored) */
+    const setFly = (i: number, x: number, y: number, k: number, left: boolean) => {
+      flyEls[i].style.transform = `translate3d(${x}px,${y}px,0) scale(${left ? -k : k},${k})`;
     };
     /** the top-left that puts the flying bird's beak at (bx, by) at extra scale k */
-    const topLeftFor = (i: number, bx: number, by: number, k: number) => {
+    const topLeftFor = (left: boolean, bx: number, by: number, k: number) => {
       const w = sprite.frameWidth * fs;
       const h = sprite.frameHeight * fs;
-      const ax = i ? w - sprite.anchor.x * fs : sprite.anchor.x * fs;
+      const ax = left ? w - sprite.anchor.x * fs : sprite.anchor.x * fs;
       return { x: bx - w / 2 - (ax - w / 2) * k, y: by - h / 2 - (sprite.anchor.y * fs - h / 2) * k };
+    };
+
+    /* the flight: up from the bottom, zigzagging across the card (the two birds' paths are
+       mirror images, so they cross), then in to the seal from the side. Waypoints as shares of
+       the card (the left bird's; the right bird's are mirrored), smoothed into one curve */
+    const ZIGZAG = [
+      [0.18, 0.86],
+      [0.42, 0.68],
+      [0.82, 0.55],
+      [0.62, 0.4],
+      [0.2, 0.33],
+      [0.1, 0.2],
+    ];
+    type Pt = { x: number; y: number };
+    /** a smooth curve through the points (Catmull–Rom), at t in 0…1 */
+    const through = (pts: Pt[], t: number): Pt => {
+      const n = pts.length - 1;
+      const seg = Math.min(n - 1, Math.floor(t * n));
+      const u = t * n - seg;
+      const p0 = pts[Math.max(0, seg - 1)];
+      const p1 = pts[seg];
+      const p2 = pts[seg + 1];
+      const p3 = pts[Math.min(n, seg + 2)];
+      const f = (a: number, b: number, c: number, d: number) => 0.5 * (2 * b + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (-a + 3 * b - 3 * c + d) * u * u * u);
+      return { x: f(p0.x, p1.x, p2.x, p3.x), y: f(p0.y, p1.y, p2.y, p3.y) };
+    };
+    /** points along the curve, evenly spaced by distance (so the bird keeps a steady pace) */
+    const pathOf = (pts: Pt[]) => {
+      const raw = Array.from({ length: 301 }, (_, j) => through(pts, j / 300));
+      const len = [0];
+      for (let j = 1; j < raw.length; j++) len.push(len[j - 1] + Math.hypot(raw[j].x - raw[j - 1].x, raw[j].y - raw[j - 1].y));
+      const total = len[len.length - 1] || 1;
+      return (q: number) => {
+        const want = Math.min(1, Math.max(0, q)) * total;
+        let j = 1;
+        while (j < len.length - 1 && len[j] < want) j++;
+        const a = raw[j - 1];
+        const b = raw[j];
+        const f = (want - len[j - 1]) / (len[j] - len[j - 1] || 1);
+        return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f };
+      };
     };
 
     /* per-dove state */
@@ -130,6 +172,9 @@ export function SeatedDoves({ cardRef }: { cardRef: RefObject<HTMLElement | null
       frame: -1,
       perchFrame: -1,
       from: { x: 0, y: 0 },
+      /** the flight's curve (0…1 → a point), and which way the bird faces now */
+      path: null as null | ((q: number) => Pt),
+      left: i === 1,
       nextMove: 0,
       until: 0,
       hopAt: -1,
@@ -154,10 +199,13 @@ export function SeatedDoves({ cardRef }: { cardRef: RefObject<HTMLElement | null
       for (const d of doves) {
         d.mode = "fly";
         d.at = clock + d.i * D.rightDelay;
-        // from below the middle of the card, side by side, parting as they rise to the seal
+        // from below the middle of the card, zigzagging up to its place on the seal
         d.from = { x: W * (d.i ? 0.56 : 0.44), y: H + sprite.frameHeight * fs * D.startScale * 0.6 };
-        const tl = topLeftFor(d.i, d.from.x, d.from.y, D.startScale);
-        setFly(d.i, tl.x, tl.y, D.startScale);
+        const mx = (x: number) => (d.i ? 1 - x : x);
+        d.path = pathOf([d.from, ...ZIGZAG.map(([x, y]) => ({ x: W * mx(x), y: H * y })), spotOf(d.i, s).beak]);
+        d.left = d.i === 1;
+        const tl = topLeftFor(d.left, d.from.x, d.from.y, D.startScale);
+        setFly(d.i, tl.x, tl.y, D.startScale, d.left);
         show(d.i, "fly");
       }
     };
@@ -179,20 +227,19 @@ export function SeatedDoves({ cardRef }: { cardRef: RefObject<HTMLElement | null
             showFrame(f, d.i);
             d.frame = f;
           }
-          // up from below on a curve, coming down onto the seal from just above it
+          // along the zigzag at a steady pace (easing off at both ends), turning to face the way
+          // it flies; for the last stretch it faces the seal, as it lands
           const p = Math.min(1, (clock - d.at) / D.flight);
           const e = p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2;
-          const b = spotOf(d.i, s).beak;
-          const a = d.from;
-          const u = card.clientWidth / 390;
-          const c1 = { x: a.x + (b.x - a.x) * 0.15, y: a.y - (a.y - b.y) * 0.6 };
-          const c2 = { x: b.x + (d.i ? 1 : -1) * 46 * u, y: b.y - 40 * u };
-          const m = 1 - e;
-          const bx = m * m * m * a.x + 3 * m * m * e * c1.x + 3 * m * e * e * c2.x + e * e * e * b.x;
-          const by = m * m * m * a.y + 3 * m * m * e * c1.y + 3 * m * e * e * c2.y + e * e * e * b.y;
+          const path = d.path!;
+          const here = p >= 1 ? spotOf(d.i, s).beak : path(e);
+          const ahead = path(Math.min(1, e + 0.01));
+          const dx = ahead.x - here.x;
+          if (e > 0.9) d.left = d.i === 1;
+          else if (Math.abs(dx) > 0.4) d.left = dx < 0;
           const k = D.startScale + (1 - D.startScale) * e;
-          const tl = topLeftFor(d.i, bx, by, k);
-          setFly(d.i, tl.x, tl.y, k);
+          const tl = topLeftFor(d.left, here.x, here.y, k);
+          setFly(d.i, tl.x, tl.y, k, d.left);
           if (p >= 1) {
             // touch down: the landing pose takes over, beak on beak
             d.mode = "land";

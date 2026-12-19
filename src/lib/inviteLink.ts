@@ -4,7 +4,10 @@ import "server-only";
  * signed with INVITE_SECRET (an HMAC), so it can't be edited to open other
  * events: a changed code simply opens nothing (the card alone).
  *
- *   code = <events: 1 base-36 char, a bit per event> + <signature: 16 chars>
+ *   code = <events: 1 base-36 char, a bit per event> + <signature: 16 hex characters>
+ *
+ * Only letters and digits, so a chat app never cuts a link short (the first links ended
+ * their signature in base64url, which can end in "_" or "-": those still open).
  *
  * The same events always give the same link. Changing INVITE_SECRET retires every
  * link made before.
@@ -31,8 +34,13 @@ export const usingFallbackSecret = () => inviteSecret() === FALLBACK_SECRET;
 
 const secret = inviteSecret;
 
+const mac = (payload: string, key: string) => createHmac("sha256", key).update(`invite:v1:${payload}`);
 function sign(payload: string, key: string) {
-  return createHmac("sha256", key).update(`invite:v1:${payload}`).digest("base64url").slice(0, SIG_LEN);
+  return mac(payload, key).digest("hex").slice(0, SIG_LEN);
+}
+/** the first links' signature (still accepted) */
+function signLegacy(payload: string, key: string) {
+  return mac(payload, key).digest("base64url").slice(0, SIG_LEN);
 }
 
 /** the code for a link to these events (null: no secret set, or no events) */
@@ -53,8 +61,11 @@ export function eventsOf(code: string): EventId[] | null {
   if (!key || typeof code !== "string" || code.length < 1 + SIG_LEN || code.length > 2 + SIG_LEN) return null;
   const payload = code.slice(0, code.length - SIG_LEN);
   const sig = Buffer.from(code.slice(-SIG_LEN));
-  const want = Buffer.from(sign(payload, key));
-  if (sig.length !== want.length || !timingSafeEqual(sig, want)) return null;
+  const ok = (want: string) => {
+    const w = Buffer.from(want);
+    return sig.length === w.length && timingSafeEqual(sig, w);
+  };
+  if (!ok(sign(payload, key)) && !ok(signLegacy(payload, key))) return null;
   const mask = parseInt(payload, 36);
   if (!Number.isInteger(mask) || mask <= 0) return null;
   const ids = EVENT_IDS.filter((_, i) => mask & (1 << i));

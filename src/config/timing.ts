@@ -174,7 +174,7 @@ export const timing = {
      *  the right dove `rightDelay` s after the left; seconds per wingbeat (different, so they
      *  never flap in sync); how much bigger they start (nearer, at the bottom) */
     afterSeal: 0.3,
-    flight: 2.0,
+    flight: 4.2,
     rightDelay: 0.2,
     beat: [0.36, 0.4] as [number, number],
     startScale: 1.7,
