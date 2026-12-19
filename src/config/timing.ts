@@ -174,14 +174,14 @@ export const timing = {
      *  the right dove `rightDelay` s after the left; seconds per wingbeat (different, so they
      *  never flap in sync); how much bigger they start (nearer, at the bottom) */
     afterSeal: 0.3,
-    flight: 4.2,
+    flight: 5.6,
     rightDelay: 0.2,
-    beat: [0.36, 0.4] as [number, number],
+    beat: [0.42, 0.46] as [number, number],
     startScale: 1.7,
     /** the landing pose and the settling (s) */
     landHold: [0.26, 0.34] as [number, number],
     /** the card's wording never waits longer than this for them (s) */
-    waitMax: 7,
+    waitMax: 9,
     /** a coo, a wing-lift or a little shuffle every … s (a coo held cooHold s) */
     cooEvery: [3.5, 7] as [number, number],
     cooHold: 0.6,
